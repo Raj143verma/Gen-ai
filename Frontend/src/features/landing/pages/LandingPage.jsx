@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useState, useRef, useEffect } from "react"
 import { useNavigate } from "react-router"
 import { useAuth } from "../../auth/hooks/useAuth"
 import "../style/landing.scss"
@@ -289,13 +289,36 @@ export default function LandingPage() {
   const [activeTab, setActiveTab] = useState("technical") // 'technical' | 'star' | 'roadmap' | 'resume'
   const [openFaqIndex, setOpenFaqIndex] = useState(0)
   const [copiedBullet, setCopiedBullet] = useState(false)
+  const copyTimerRef = useRef(null)
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    }
+  }, [])
+
+  const handleSelectRole = (roleId) => {
+    setSelectedRoleKey(roleId)
+    setCopiedBullet(false)
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+  }
 
   const handleCopyBullet = (text) => {
     if (navigator?.clipboard?.writeText) {
-      navigator.clipboard.writeText(text)
-      setCopiedBullet(true)
-      setTimeout(() => setCopiedBullet(false), 2000)
+      navigator.clipboard.writeText(text).catch(() => {})
+    } else {
+      const textarea = document.createElement("textarea")
+      textarea.value = text
+      textarea.style.position = "fixed"
+      textarea.style.opacity = "0"
+      document.body.appendChild(textarea)
+      textarea.select()
+      try { document.execCommand("copy") } catch { /* ignore */ }
+      document.body.removeChild(textarea)
     }
+    setCopiedBullet(true)
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    copyTimerRef.current = setTimeout(() => setCopiedBullet(false), 2000)
   }
 
   const currentRole = ROLE_PREVIEWS[selectedRoleKey]
@@ -326,7 +349,7 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <nav className="lp-nav__links">
+          <nav className="lp-nav__links" aria-label="Primary navigation">
             <a href="#preview" className="lp-nav__link">Live Blueprint</a>
             <a href="#features" className="lp-nav__link">Features</a>
             <a href="#how-it-works" className="lp-nav__link">How It Works</a>
@@ -423,7 +446,7 @@ export default function LandingPage() {
           <div className="lp-metric-card">
             <span className="lp-metric-num">3 Sandboxes</span>
             <span className="lp-metric-label">Runnable Code & SQL</span>
-            <span className="lp-metric-sub">Python 3, JavaScript & SQL execution</span>
+            <span className="lp-metric-sub">JavaScript, Python 3 &amp; SQL practice</span>
           </div>
           <div className="lp-metric-card">
             <span className="lp-metric-num">100% Free</span>
@@ -445,7 +468,7 @@ export default function LandingPage() {
                     key={role.id}
                     type="button"
                     className={`lp-segment-btn ${selectedRoleKey === role.id ? "lp-segment-btn--active" : ""}`}
-                    onClick={() => setSelectedRoleKey(role.id)}
+                    onClick={() => handleSelectRole(role.id)}
                   >
                     {role.roleLabel}
                   </button>
