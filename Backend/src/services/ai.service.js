@@ -1016,6 +1016,9 @@ async function getSharedBrowser() {
 
     const possibleBrowsers = [
         process.env.PUPPETEER_EXECUTABLE_PATH,
+        "/usr/bin/google-chrome",
+        "/usr/bin/chromium",
+        "/usr/bin/chromium-browser",
         "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
         "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
         "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
